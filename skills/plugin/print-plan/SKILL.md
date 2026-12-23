@@ -96,6 +96,7 @@ or the limit was Gantrel's default and the person should check their printer's.
 
 - Never say a time or a weight the command did not print. Never round a FAIL into a pass.
 - Never contact the printer for planning. `plan` and `check` read files only.
+- To check whether a machine is ready, use the `printers` skill.
 - Never start or resume a print. A person starts it on the printer.
 - Never bypass a refusal with `--force`.
 - Every rule the check uses has its formula and numbers in `--json` output. When the person asks

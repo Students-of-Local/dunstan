@@ -180,12 +180,14 @@ the ones the problem needs:
   said.
 - Never print, log or repeat an API key, access code or token you were not handed for a command.
 - Check status and the camera before every print, and the camera again after the first layer.
+- Before upload, compare the printer, nozzle, material and bed in the file with those on the machine. Stop on any mismatch.
 - ABS and ASA need an enclosed printer; TPU needs direct drive. If slice refuses, say why. Use
   --force only when the person asks for it after hearing the warning.
 - If a command prints ERROR, tell the person the error and its advice in plain words.
 - A calibration print is still a print: it starts the same way as step 8 (the person's click on the
   `print_start` card inside Local Studio, or the person at the printer anywhere else), with an
   empty bed.
+- Treat a calibration as unverified after a nozzle, sheet or material change.
 
 ## Sources
 

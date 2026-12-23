@@ -63,6 +63,7 @@ Produce code-compliant, buildable residential architectural plans and determinis
   - Load-bearing stud max notch: `max_stud_notch_in = 0.25 * stud_width` (25% of actual width; 2x4 = 3.5 in -> 0.875 in; 2x6 = 5.5 in -> 1.375 in).
   - Wall out-of-plumb tolerance: max `0.25 in` (`1/4"`) in 10 ft (`max_plumb_in_per_10ft = 0.25`).
   - Stud bow tolerance: max `0.125 in` (`1/8"`) in 8 ft (`max_bow_in_per_8ft = 0.125`).
+- **Stacked walls:** Stack plumbing and bearing walls between floors where possible, and list each exception.
 
 ### 4. MEP Clearances & Building Science
 
@@ -78,6 +79,7 @@ Produce code-compliant, buildable residential architectural plans and determinis
   - Spot local exhaust minimums: `kitchen_min_cfm = 100`, `bath_min_cfm = 50`.
   - Check ALL THREE limits (`continuous_cfm >= ashrae_62_2_cfm`, `kitchen_spot_cfm >= 100`, `bath_spot_cfm >= 50`): ANY single shortfall sets `verdict = "FAIL"`.
 - **Drawing set consistency & open BIM exchange (`US National CAD Standard v7`, `NBIMS v4`, `BIMForum LOD 2025`, `IFC 4.3`):** Keep plan, elevation, section, and detail sheets tied to one consistent scale and datum system, declare explicit Level of Development (`BIMForum LOD 2025`), and exchange open BIM geometry in ISO-standardized `IFC 4.3`.
+- **Wall thickness:** Draw walls with real thickness. Room sizes that ignore walls do not add up.
 
 ## Sources
 

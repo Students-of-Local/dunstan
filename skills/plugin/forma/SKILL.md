@@ -33,6 +33,7 @@ If `gantrel-forma` is not installed or `forma` is missing, tell the person to ru
 and stop. Never run `gantrel-forma fetch --yes` or install software without the person's explicit yes.
 When analytic NURBS STEP is required for CNC or injection molding, use `/solid` (SolidCraft) instead;
 Forma exports faceted planar-face STEP.
+For a building plan, use the `architecture-home-design` skill instead.
 
 ## Forma-Pipe quick reference
 
