@@ -1,11 +1,29 @@
 """The printers skill must match the CLI it teaches and keep the safety rules."""
 
+import gzip
 import re
+from dataclasses import replace
 from pathlib import Path
 
+from gantrel_printer import calibrate, slicing
 from gantrel_printer.cli import parser
 
-SKILL = Path(__file__).resolve().parents[3] / "skills" / "plugin" / "printers" / "SKILL.md"
+ROOT = Path(__file__).resolve().parents[3]
+SKILL = ROOT / "skills" / "plugin" / "printers" / "SKILL.md"
+
+
+def rule(start: str) -> str:
+    rules = SKILL.read_text().split("## Rules and checks", 1)[1]
+    return next(line for line in rules.splitlines() if line.startswith(f"- {start}"))
+
+
+def header(gcode: str) -> dict[str, str]:
+    """What a sliced file says it was made for."""
+    return dict(re.findall(r"^; ?(printer_model|nozzle_diameter|filament_type|curr_bed_type) ?[=:] ?(.+)$", gcode, re.M))
+
+
+def sliced(name: str) -> dict[str, str]:
+    return header(gzip.decompress((ROOT / f"stone/tests/fixtures/gcode/{name}.gcode.gz").read_bytes()).decode())
 
 
 def test_frontmatter_and_sections():
@@ -90,3 +108,29 @@ def test_inside_local_studio_every_start_route_leads_to_print_start():
     for old in ("the person starts it on the printer", "Only they can resume it, on the printer",
                 "tell the person the file name and where to start it, and watch"):
         assert old not in text, old
+
+
+def test_a_sliced_file_holds_everything_to_compare_before_upload():
+    """Two real slicer files with the same nozzle and filament. Only the printer and bed show they are not interchangeable."""
+    text = rule("Before upload")
+    assert "Stop on any mismatch" in text
+    creality, elegoo = sliced("creality_washer"), sliced("orca_cube")
+    fields = {"printer": "printer_model", "nozzle": "nozzle_diameter", "material": "filament_type", "bed": "curr_bed_type"}
+    for word, field in fields.items():
+        assert word in text and creality[field] and elegoo[field], word
+    assert {f for f in creality if creality[f] != elegoo[f]} == {"printer_model", "curr_bed_type"}
+
+
+def test_a_calibration_changes_with_the_nozzle_and_the_material():
+    """No Gantrel code knows the sheet, so only the rule's wording covers it."""
+    text = rule("Treat a calibration as unverified")
+    for word in ("nozzle", "sheet", "material"):
+        assert word in text
+    k1 = slicing.PRINTERS["creality-k1"]
+    pla, petg = slicing.material("PLA"), slicing.material("PETG")
+    flow = calibrate.make("flow", k1, pla)
+    swapped = calibrate.make("flow", replace(k1, nozzle=0.6), pla)
+    assert header(flow.gcode)["nozzle_diameter"] != header(swapped.gcode)["nozzle_diameter"]
+    assert flow.gcode.split("; BODY")[1] != swapped.gcode.split("; BODY")[1]
+    towers = [[band.value for band in calibrate.make("temp-tower", k1, m).bands] for m in (pla, petg)]
+    assert towers[0] != towers[1]
