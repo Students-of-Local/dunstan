@@ -53,6 +53,7 @@ After a context reset, run `gantrel-check /absolute/review` with the saved job p
 - **IPC-2221 trace width (external vs internal copper):**
   - Formula: `I = k * (dT^0.44) * (A^0.725)` with `k = 0.048` (external) vs `k = 0.024` (internal).
   - Because internal layers dissipate less heat (`k` is half), an internal trace must be **`wider`** than an external trace for the same current and temperature rise, by approximately **`2.6`x** (`2^(1/0.725) = 2.60`).
+- **LED series resistor:** `r_ohm = (Vsupply - Vf) / I`.
 
 ### 3. EMC Pre-Compliance & KiCad Release Gates
 
@@ -67,6 +68,7 @@ After a context reset, run `gantrel-check /absolute/review` with the saved job p
   - BOTH ERC (schematic) and DRC (PCB) must pass with zero unresolved errors (`require_zero_erc_drc = true`), zero unrouted open links (`open_links == 0`), filled copper zones (`copper_zones_filled = true`), and power input nets require `PWR_FLAG` or explicit power drivers (`require_power_driver = true`).
   - Run `gantrel-backplane gate checkpoint.json` to verify ERC, DRC, open links, copper zone fill, optional `.fab.json` shop minimums, and 3D enclosure clearance mechanically before generating Gerbers.
   - Cross-check pinouts and absolute max ratings against official datasheets (`verify_datasheets = true`) and verify BOM MPN matches exact PCB footprint (`verify_bom_footprint = true`).
+  - Regenerate all Gerber and drill files together. Never mix files from two exports.
 - **Reproducible open-hardware packaging & workmanship (`IPC-A-610`, `NASA-STD-8739.1B/4A`):**
   - Separate `hardware/`, `gateware/`, `firmware/`, and `software/` at the top level so each layer keeps its own license and toolchain, and lock board revision with gateware bitstream / boot ROM revision.
   - Bundle custom `.pretty` footprints (plus footprint generator scripts for multi-pin variants) and a rendered schematic PDF with every Gerber release so builders can open and assemble without missing libraries.

@@ -226,3 +226,24 @@ def test_hook_handles_non_utf8_stdin_and_nul_path() -> None:
         }
     )
     assert nul.returncode == 0
+
+
+def test_a_missing_checker_never_reports_a_pass(tmp_path: Path) -> None:
+    text = SKILL_MD.read_text(encoding="utf-8")
+    assert "- **Missing checker:** If the checking tool is missing, the answer is blocked" in text
+
+    checkpoint = tmp_path / "checkpoint.json"
+    checkpoint.write_text(json.dumps({"erc_errors": 0, "drc_errors": 0, "open_links": 0, "copper_zones_filled": True}), encoding="utf-8")
+    lone_hook = tmp_path / "hooks" / HOOK.name
+    lone_hook.parent.mkdir()
+    lone_hook.write_bytes(HOOK.read_bytes())
+
+    def check(hook: Path) -> subprocess.CompletedProcess[str]:
+        # -I -S hides the installed package, so only the src folder beside the hook can supply the checker.
+        return subprocess.run([sys.executable, "-I", "-S", "-B", str(hook), "--check", str(checkpoint)],
+                              capture_output=True, text=True, check=False)
+
+    present, missing = check(HOOK), check(lone_hook)
+    assert present.returncode == 0 and json.loads(present.stdout)["ok"] is True
+    assert missing.returncode != 0 and missing.stdout == ""
+    assert "gantrel_backplane" in missing.stderr

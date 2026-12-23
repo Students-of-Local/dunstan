@@ -8,6 +8,7 @@ description: Route physical engineering, hardware, CAD, 3D printing, PCB, Backpl
 ## Goal
 
 Keep Floor/Fast MoE (`DeepSeek-V4.1-Flash-1214`, `Qwen4-35B-A3B`) and Frontier (`Gemini 4 Neon`, `GPT-6.3 Astra`) models operating inside their verified reliability band on physical engineering tasks, backed by deterministic CLI checkers and `hooks/dunstan_hook.py`. Small `<=3B` local models belong in [Students-of-Local/project-90-public](https://github.com/Students-of-Local/project-90-public).
+For a general model evaluation, use the `kolbe-ai-ml` skill in the Kolbe suite.
 
 ## Inputs
 
@@ -34,6 +35,7 @@ Keep Floor/Fast MoE (`DeepSeek-V4.1-Flash-1214`, `Qwen4-35B-A3B`) and Frontier (
 - **Live-Print-Guard (`hooks/dunstan_hook.py`):** Blocks unattended printer start/upload commands until geometry, bed bounds, and thermal settings are verified.
 - **Backplane Checkpoint Hook:** Automatically runs `gantrel_backplane.cli.evaluate_gate()` on written `*checkpoint*.json` files and reports every `ERC`, `DRC`, `open_links`, `copper_zones_filled`, `enclosure_clearance_mm`, and `fab.*` failure immediately.
 - **OpenSCAD Hook:** Flags curved primitives lacking `$fn`.
+- **Missing checker:** If the checking tool is missing, the answer is blocked, however confident the model sounds.
 
 ## Sources
 

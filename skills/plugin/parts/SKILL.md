@@ -41,3 +41,5 @@ battery holder. Look up real measured dimensions in the pinned KiCad 3D electron
 - Never run `gantrel-parts fetch --yes` without the person's confirmation.
 - Keep the CC-BY-SA-4.0 attribution (`KiCad 3D Model Library, KiCad Librarians and contributors, CC BY-SA 4.0; packed by CodePawl`) whenever citing or exporting assets derived from the catalog.
 - Never start a 3D print or place a fab order from this workflow.
+- Use the maximum dimension, not the typical one, when checking clearance.
+- Match the full part number. One suffix can change height, pitch or plating.

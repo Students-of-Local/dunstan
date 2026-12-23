@@ -330,3 +330,31 @@ def test_check_mep_and_building_science():
 
     assert arch_verify.check_mep_and_building_science(kitchen_spot_cfm=95.0)["ok"] is False
     assert arch_verify.check_mep_and_building_science(bath_spot_cfm=45.0)["ok"] is False
+
+
+def rule(name: str) -> str:
+    return next(line for line in SKILL.read_text(encoding="utf-8").splitlines() if line.startswith(f"- **{name}:**"))
+
+
+def test_real_wall_thickness_turns_a_passing_plan_into_a_failing_one():
+    """Rooms drawn between wall centerlines lose a full wall: a 2x4 plus 1/2 in drywall on both faces is 4.5 in."""
+    assert "real thickness" in rule("Wall thickness")
+    wall_in = 3.5 + 2 * 0.5
+    for check, key, drawn_in in (
+        (arch_verify.check_stair_and_circulation, "hallway_width_in", 36.0),
+        (arch_verify.check_kitchen_and_bath, "toilet_width_in", 30.0),
+    ):
+        assert check(**{key: drawn_in})["ok"] is True
+        assert check(**{key: drawn_in - wall_in})["ok"] is False
+
+
+def test_an_unstacked_drain_cannot_cross_common_joists():
+    """A 3 in drain is 3.5 in outside. Stacked, it needs no hole in a joist. Offset, it exceeds D/3 until a 2x12."""
+    text = rule("Stacked walls")
+    assert "plumbing and bearing walls" in text and "list each exception" in text
+    drain_od_in = 3.5
+    results = {
+        name: arch_verify.check_framing_and_deflection(joist_depth_in=depth, bored_hole_d_in=drain_od_in, bored_edge_dist_in=2.0)["ok"]
+        for name, depth in (("2x8", 7.25), ("2x10", 9.25), ("2x12", 11.25))
+    }
+    assert results == {"2x8": False, "2x10": False, "2x12": True}

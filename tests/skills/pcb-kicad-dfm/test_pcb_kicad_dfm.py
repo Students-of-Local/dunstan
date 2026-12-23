@@ -5,6 +5,7 @@ from __future__ import annotations
 import ast
 import math
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -197,3 +198,23 @@ def test_rc_cutoff_hz_rejects_non_positive_inputs():
     for r_ohm, c_farad in invalid_cases:
         with pytest.raises(ValueError):
             pcb_verify.rc_cutoff_hz(r_ohm, c_farad)
+
+
+def test_led_resistor_formula_leaves_the_forward_voltage_on_the_led():
+    formula = re.search(r"\*\*LED series resistor:\*\* `r_ohm = ([^`]+)`", SKILL.read_text(encoding="utf-8"))[1]
+    for supply_v, forward_v, amps, ohms in ((5.0, 2.0, 0.020, 150), (3.3, 2.0, 0.005, 260), (12.0, 3.2, 0.010, 880)):
+        r_ohm = eval(formula, {"__builtins__": {}}, {"Vsupply": supply_v, "Vf": forward_v, "I": amps})
+        assert r_ohm == pytest.approx(ohms)
+        assert supply_v - amps * r_ohm == pytest.approx(forward_v)
+
+
+def test_exporting_only_half_of_a_fab_set_goes_back_through_the_gate():
+    text = SKILL.read_text(encoding="utf-8")
+    gate = text.index("Run `gantrel-backplane gate checkpoint.json`")
+    together = text.index("Regenerate all Gerber and drill files together. Never mix files from two exports.")
+    assert gate < together < text.index("**Reproducible open-hardware packaging")
+    for half in ("gerbers", "drill"):
+        hook = subprocess.run(
+            [sys.executable, "-B", str(ROOT / "hooks" / "dunstan_hook.py"), "--check-bash", f"kicad-cli pcb export {half} board.kicad_pcb"],
+            capture_output=True, text=True, check=True)
+        assert "gate checkpoint.json" in hook.stdout, half

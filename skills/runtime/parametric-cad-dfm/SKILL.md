@@ -18,6 +18,8 @@ Produce concise, deterministic, watertight 2-manifold OpenSCAD code that compile
 
 For a physical candidate with source measurements, follow [Recheck](../../../docs/RECHECK.md).
 After a context reset, run `gantrel-check /absolute/review` with the saved job path before editing.
+For a common shape a saved recipe covers, use the `smoothstone` skill.
+For fit limits across several parts, use the `mechanical-tolerance-dfm` skill.
 
 1. Output ONLY one closed `openscad` code fence (under 25 lines). Write **ZERO comments** (NO `//`, NO `#`, NO prose outside the fence) so output never truncates.
 2. Start with `$fn = 64; eps = 0.1;` then define ONLY the numeric variables needed for this part (untyped: `sx = 40;`; NEVER `real`, `float`, `int`, `let`, `const`).
