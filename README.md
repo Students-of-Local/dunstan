@@ -23,12 +23,10 @@ tests/plugin/check.sh
 stone recipes
 ```
 
-### Default Tooling Stack (LSS / LSB / LSC)
+### Default Tooling Stack (LSS / LSU)
 
-Dunstan pairs cleanly with the open-source Students of Local tooling stack (with graceful fallbacks):
-- **LSS** ([local-studio-search](https://github.com/Students-of-Local/local-studio-search)): default datasheet, component spec, standard (IPC/ISO/IRC), and tolerance autoresearch (`lss`).
-- **LSB** ([local-studio-use](https://github.com/Students-of-Local/local-studio-use)): default live browser inspection for Dunstan Studio 3D views.
-- **LSC** ([local-studio-use](https://github.com/Students-of-Local/local-studio-use)): default desktop computer use for FreeCAD/KiCad GUI verification when needed.
+- Use **LSS** (Local Studio Search) to find component datasheets, specifications, tolerances and applicable standards with `lss search`.
+- Use [LSU (Local Studio Use)](https://github.com/Students-of-Local/local-studio-use) to inspect Dunstan Studio in a browser and verify the design in FreeCAD or KiCad on the desktop.
 
 ## Local Studio Plugin Commands
 
