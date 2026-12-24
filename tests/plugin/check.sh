@@ -53,6 +53,12 @@ python3 - <<'PY'
 from pathlib import Path
 import re
 
+for guide in ("README.md", "SKILL.md"):
+    body = Path(guide).read_text()
+    assert re.search(r"\bLSS\b[^\n]+Local Studio Search", body), guide
+    assert re.search(r"\bLSU\b[^\n]+github\.com/Students-of-Local/local-studio-use\)", body), guide
+    assert not re.search(r"\bLS[BC]\b", body), guide
+
 site = "https://github.com/Students-of-Local/dunstan"
 landing = Path("docs/index.html").read_text()
 assert f'rel="canonical" href="{site}"' in landing
